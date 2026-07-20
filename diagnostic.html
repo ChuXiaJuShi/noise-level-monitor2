@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1728">
+  <meta name="description" content="マイク入力と騒音レベル表示の動作を20秒で確認し、音声を含まない診断レポートを作成します。">
+  <title>20秒動作診断 | リアルタイム騒音レベル可視化システム</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="diagnostic.css">
+  <script src="config.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="diagnostic.js" defer></script>
+</head>
+<body class="state-idle">
+  <a class="skip-link" href="#main-content">メインコンテンツへ移動</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand brand-link" href="index.html" aria-label="測定画面へ戻る">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-copy">
+          <span class="brand-kicker">CLASSROOM SOUND LAB</span>
+          <span class="brand-name">Noise Level Monitor</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <a class="diagnostic-nav-link" href="index.html">通常の測定画面へ</a>
+        <div class="local-badge" title="音声データは外部へ送信されません">
+          <span class="local-badge-dot" aria-hidden="true"></span>
+          ブラウザ内処理
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell diagnostic-shell">
+    <section class="intro diagnostic-intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">GUIDED DIAGNOSTIC</p>
+        <h1 id="page-title">20秒動作診断</h1>
+      </div>
+      <p class="intro-text">4つの音量状態を順番に測定し、マイク入力、数値範囲、音への反応、停止時のマイク解放を確認します。</p>
+    </section>
+
+    <section class="diagnostic-privacy" aria-label="診断レポートのプライバシー説明">
+      <span class="privacy-check" aria-hidden="true">✓</span>
+      <div>
+        <strong>録音や原始音声はレポートに含まれません。</strong>
+        <p>保存するのは計算後の相対騒音レベル、dBFS参考値、経過時間、診断に必要なブラウザ・マイク設定だけです。デバイスIDやマイク名は含めません。</p>
+      </div>
+    </section>
+
+    <div id="diagnosticError" class="error-banner" role="alert" hidden>
+      <div class="error-icon" aria-hidden="true">!</div>
+      <div class="error-copy">
+        <strong id="diagnosticErrorTitle">診断を開始できませんでした</strong>
+        <p id="diagnosticErrorMessage"></p>
+      </div>
+      <button id="dismissDiagnosticError" class="icon-button" type="button" aria-label="エラーメッセージを閉じる">×</button>
+    </div>
+
+    <section class="diagnostic-layout" aria-label="動作診断">
+      <article class="diagnostic-control-card">
+        <div class="diagnostic-card-header">
+          <div>
+            <p class="card-label">診断状態</p>
+            <p id="diagnosticStatus" class="diagnostic-status" aria-live="polite">待機中</p>
+          </div>
+          <span class="duration-badge">約20秒</span>
+        </div>
+
+        <div class="phase-display" aria-live="polite" aria-atomic="true">
+          <p class="phase-caption">現在の操作</p>
+          <h2 id="phaseName">開始の準備をしてください</h2>
+          <p id="phaseInstruction">下の手順を確認し、「20秒診断を開始」を押してください。</p>
+        </div>
+
+        <div class="countdown-row">
+          <div>
+            <span id="countdownValue" class="countdown-value">20</span>
+            <span class="countdown-unit">秒</span>
+          </div>
+          <div class="diagnostic-live-values" aria-label="現在の測定値">
+            <div>
+              <span>相対レベル</span>
+              <strong id="diagnosticLevel">--</strong>
+            </div>
+            <div>
+              <span>dBFS参考値</span>
+              <strong id="diagnosticDbfs">--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="diagnosticProgress"
+          class="diagnostic-progress"
+          role="progressbar"
+          aria-label="診断の進行状況"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div id="diagnosticProgressFill" class="diagnostic-progress-fill"></div>
+        </div>
+
+        <div class="diagnostic-buttons">
+          <button id="startDiagnosticButton" class="button button-primary" type="button">20秒診断を開始</button>
+          <button id="cancelDiagnosticButton" class="button button-secondary" type="button" disabled>診断を中止</button>
+        </div>
+        <p id="diagnosticHint" class="control-hint">開始後、画面の指示に合わせて音の大きさを変えてください。</p>
+      </article>
+
+      <aside class="phase-list-card" aria-labelledby="phase-list-title">
+        <p class="eyebrow">TEST SEQUENCE</p>
+        <h2 id="phase-list-title">診断の流れ</h2>
+        <ol class="diagnostic-phases">
+          <li data-phase-id="quiet-before">
+            <span class="phase-number">1</span>
+            <div><strong>静かにする</strong><span>5秒間、できるだけ音を出しません。</span></div>
+          </li>
+          <li data-phase-id="normal-voice">
+            <span class="phase-number">2</span>
+            <div><strong>普通の声で話す</strong><span>5秒間、普段の声量で話します。</span></div>
+          </li>
+          <li data-phase-id="loud-sound">
+            <span class="phase-number">3</span>
+            <div><strong>大きな音を出す</strong><span>5秒間、拍手または大きめの声を試します。</span></div>
+          </li>
+          <li data-phase-id="quiet-after">
+            <span class="phase-number">4</span>
+            <div><strong>もう一度静かにする</strong><span>5秒間、音が下がることを確認します。</span></div>
+          </li>
+        </ol>
+        <div class="phase-advice">
+          <strong>安全上の注意</strong>
+          <p>マイクのすぐ近くで極端に大きな音を出す必要はありません。通常の拍手や声で十分です。</p>
+        </div>
+      </aside>
+    </section>
+
+    <section id="diagnosticResult" class="diagnostic-result-card" aria-labelledby="result-title" hidden>
+      <div class="result-heading">
+        <div>
+          <p class="eyebrow">DIAGNOSTIC RESULT</p>
+          <h2 id="result-title">診断結果</h2>
+        </div>
+        <span id="resultBadge" class="result-badge">確認中</span>
+      </div>
+      <p id="resultSummary" class="result-summary"></p>
+
+      <div class="result-metrics" aria-label="診断結果の概要">
+        <div><span>サンプル数</span><strong id="resultSampleCount">--</strong></div>
+        <div><span>最小レベル</span><strong id="resultMinLevel">--</strong></div>
+        <div><span>最大レベル</span><strong id="resultMaxLevel">--</strong></div>
+        <div><span>変化幅</span><strong id="resultDynamicRange">--</strong></div>
+      </div>
+
+      <ul id="resultChecks" class="result-checks" aria-label="個別チェック結果"></ul>
+
+      <div class="report-actions">
+        <div>
+          <strong>診断レポートが作成されました</strong>
+          <p id="downloadStatus" role="status">JSONファイルをダウンロードします。見つからない場合は右のボタンを押してください。</p>
+        </div>
+        <button id="downloadReportButton" class="button button-primary" type="button">JSONを再ダウンロード</button>
+      </div>
+      <p class="report-share-note">生成された <code>noise-monitor-diagnostic-日時.json</code> を共有すると、測定結果を詳しく確認できます。ファイルには音声そのものは含まれません。</p>
+    </section>
+
+    <section class="report-contents-card" aria-labelledby="report-contents-title">
+      <h2 id="report-contents-title">レポートに含まれるもの</h2>
+      <div class="report-content-grid">
+        <div><span class="content-mark include" aria-hidden="true">✓</span><strong>含まれる</strong><p>相対レベル、dBFS参考値、経過時間、集計値、ブラウザ情報、匿名化したマイク設定</p></div>
+        <div><span class="content-mark exclude" aria-hidden="true">×</span><strong>含まれない</strong><p>録音、音声波形、発話内容、マイク名、デバイスID、個人識別情報</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>大学授業向けプロトタイプ · 動作診断</p>
+    <p>録音なし · 原始音声なし · 自動送信なし</p>
+  </footer>
+
+  <noscript>
+    <div class="noscript-message">診断を利用するには、ブラウザのJavaScriptを有効にしてください。</div>
+  </noscript>
+</body>
+</html>

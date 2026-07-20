@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1728">
+  <meta name="description" content="PCのマイクを使い、教室・研究室の相対騒音レベルをブラウザ内でリアルタイム表示します。">
+  <title>リアルタイム騒音レベル可視化システム</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="chart-manager.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body class="state-idle">
+  <a class="skip-link" href="#main-content">メインコンテンツへ移動</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" aria-label="リアルタイム騒音レベル可視化システム">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-copy">
+          <span class="brand-kicker">CLASSROOM SOUND LAB</span>
+          <span class="brand-name">Noise Level Monitor</span>
+        </span>
+      </div>
+      <div class="header-actions">
+        <a class="diagnostic-nav-link" href="diagnostic.html">20秒動作診断</a>
+        <div class="local-badge" title="音声データは外部へ送信されません">
+          <span class="local-badge-dot" aria-hidden="true"></span>
+          ブラウザ内処理
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">教室・研究室向け</p>
+        <h1 id="page-title">リアルタイム騒音レベル<br class="desktop-break">可視化システム</h1>
+      </div>
+      <p class="intro-text">周囲の音の変化を、数値・色・バー・履歴で直感的に確認できます。測定は端末内だけで行われます。</p>
+    </section>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <div class="error-icon" aria-hidden="true">!</div>
+      <div class="error-copy">
+        <strong id="errorTitle">測定を開始できませんでした</strong>
+        <p id="errorMessage"></p>
+      </div>
+      <button id="dismissErrorButton" class="icon-button" type="button" aria-label="エラーメッセージを閉じる">×</button>
+    </div>
+
+    <section class="dashboard" aria-label="現在の測定結果">
+      <article class="meter-card">
+        <div class="card-topline">
+          <div>
+            <p class="card-label">現在の相対騒音レベル</p>
+            <p class="card-helper">0（小さい）〜100（大きい）</p>
+          </div>
+          <div id="statusPill" class="status-pill" aria-live="polite" aria-atomic="true">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusName">未測定</span>
+          </div>
+        </div>
+
+        <div class="level-display" aria-live="polite" aria-atomic="true">
+          <output id="levelValue" class="level-value" aria-label="相対騒音レベル">--</output>
+          <span class="level-unit">/ 100</span>
+        </div>
+
+        <div class="meter-group">
+          <div
+            id="levelBar"
+            class="meter-track"
+            role="progressbar"
+            aria-label="相対騒音レベル"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuetext="未測定"
+          >
+            <div id="levelBarFill" class="meter-fill"></div>
+            <span class="threshold-marker threshold-one" aria-hidden="true"></span>
+            <span class="threshold-marker threshold-two" aria-hidden="true"></span>
+          </div>
+          <div class="meter-scale" aria-hidden="true">
+            <span>0</span>
+            <span class="scale-quiet">静か</span>
+            <span class="scale-normal">普通</span>
+            <span class="scale-loud">騒がしい</span>
+            <span>100</span>
+          </div>
+        </div>
+
+        <div class="controls" aria-label="測定操作">
+          <button id="startButton" class="button button-primary" type="button">
+            <span class="button-symbol" aria-hidden="true">●</span>
+            測定開始
+          </button>
+          <button id="stopButton" class="button button-secondary" type="button" disabled>
+            <span class="button-symbol stop-symbol" aria-hidden="true">■</span>
+            測定停止
+          </button>
+        </div>
+        <p id="controlHint" class="control-hint">「測定開始」を押すまで、マイクへのアクセスは要求されません。</p>
+      </article>
+
+      <aside class="metrics-panel" aria-label="測定の詳細">
+        <article class="metric-card metric-microphone">
+          <div class="metric-icon mic-icon" aria-hidden="true"></div>
+          <div>
+            <p class="metric-label">マイク状態</p>
+            <p id="microphoneState" class="metric-value" aria-live="polite">停止中</p>
+          </div>
+          <span id="microphoneIndicator" class="metric-indicator" aria-hidden="true"></span>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-heading">
+            <p class="metric-label">dBFS参考値</p>
+            <span class="info-badge" title="デジタル音声信号の大きさを示す参考値です">参考</span>
+          </div>
+          <p id="dbfsValue" class="metric-number">--</p>
+          <p class="metric-note">校正済みdB SPLではありません</p>
+        </article>
+
+        <article class="metric-card session-card">
+          <div>
+            <p class="metric-label">測定経過時間</p>
+            <p id="elapsedTime" class="metric-number time-number">00:00</p>
+          </div>
+          <div class="session-start">
+            <span>開始時刻</span>
+            <strong id="startedAt">--:--:--</strong>
+          </div>
+        </article>
+      </aside>
+    </section>
+
+    <section class="chart-card" aria-labelledby="history-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">RECENT HISTORY</p>
+          <h2 id="history-title">最近約30秒の推移</h2>
+          <p class="section-description">計算後の相対騒音レベルだけを一時的に表示します。</p>
+        </div>
+        <button id="resetHistoryButton" class="button button-tertiary" type="button">履歴をリセット</button>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="historyChart" aria-label="最近約30秒の相対騒音レベル折れ線グラフ" role="img"></canvas>
+      </div>
+      <p id="chartWarning" class="inline-warning" role="status" hidden>グラフ機能を読み込めませんでした。音量表示機能は引き続き利用できます。</p>
+    </section>
+
+    <section class="notice-grid" aria-label="重要な注意事項">
+      <article class="notice-card privacy-card">
+        <div class="notice-symbol shield-symbol" aria-hidden="true">✓</div>
+        <div>
+          <h2>プライバシーを守る設計</h2>
+          <p><strong>音声データはブラウザ内でのみ処理され、保存・送信されません。</strong></p>
+          <p>録音、音声認識、話者識別、外部サービスへの通信は行いません。</p>
+        </div>
+      </article>
+      <article class="notice-card caution-card">
+        <div class="notice-symbol" aria-hidden="true">i</div>
+        <div>
+          <h2>測定値について</h2>
+          <p><strong>本システムは校正済み騒音計ではありません。表示値は相対的な音量指標です。</strong></p>
+          <p>正式な騒音測定や、異なる端末間の数値比較には使用できません。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="guide-card" aria-labelledby="guide-title">
+      <div class="section-heading compact-heading">
+        <div>
+          <p class="eyebrow">QUICK GUIDE</p>
+          <h2 id="guide-title">かんたんな使い方</h2>
+        </div>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="step-number">1</span>
+          <div><strong>測定を開始</strong><span>「測定開始」を押します。</span></div>
+        </li>
+        <li>
+          <span class="step-number">2</span>
+          <div><strong>マイクを許可</strong><span>ブラウザの確認で「許可」を選びます。</span></div>
+        </li>
+        <li>
+          <span class="step-number">3</span>
+          <div><strong>変化を確認</strong><span>数値・色・バー・グラフを見ます。</span></div>
+        </li>
+        <li>
+          <span class="step-number">4</span>
+          <div><strong>測定を停止</strong><span>終了時はマイクを確実に解放します。</span></div>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>大学授業向けプロトタイプ</p>
+    <p>録音なし · 保存なし · 外部送信なし</p>
+  </footer>
+
+  <noscript>
+    <div class="noscript-message">このアプリケーションを利用するには、ブラウザのJavaScriptを有効にしてください。</div>
+  </noscript>
+</body>
+</html>

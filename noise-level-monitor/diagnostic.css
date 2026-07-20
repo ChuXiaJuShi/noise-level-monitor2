@@ -1,0 +1,586 @@
+.brand-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.diagnostic-shell {
+  max-width: 1100px;
+}
+
+.diagnostic-intro {
+  grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1.1fr);
+}
+
+.diagnostic-privacy {
+  margin-bottom: 22px;
+  padding: 16px 19px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 13px;
+  border: 1px solid #b9dfd2;
+  border-radius: 13px;
+  background: #edf9f4;
+  color: #245648;
+}
+
+.privacy-check {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #d4f0e5;
+  color: #116b55;
+  font-weight: 900;
+}
+
+.diagnostic-privacy strong {
+  color: #174c3d;
+  font-size: 0.91rem;
+}
+
+.diagnostic-privacy p {
+  margin: 3px 0 0;
+  color: #4b6e64;
+  font-size: 0.78rem;
+}
+
+.diagnostic-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(285px, 0.75fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+.diagnostic-control-card,
+.phase-list-card,
+.diagnostic-result-card,
+.report-contents-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.diagnostic-control-card {
+  min-height: 520px;
+  padding: clamp(25px, 4vw, 38px);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.diagnostic-control-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--active-color);
+}
+
+.diagnostic-card-header,
+.result-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.diagnostic-status {
+  margin: 1px 0 0;
+  color: var(--active-color);
+  font-size: 1.12rem;
+  font-weight: 850;
+}
+
+.duration-badge {
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #edf1f5;
+  color: #536176;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.phase-display {
+  min-height: 154px;
+  padding: 30px 0 19px;
+  text-align: center;
+}
+
+.phase-caption {
+  margin: 0 0 5px;
+  color: var(--text-faint);
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.phase-display h2 {
+  margin: 0;
+  color: var(--active-color);
+  font-size: clamp(1.55rem, 4vw, 2.15rem);
+  line-height: 1.35;
+}
+
+.phase-display p:last-child {
+  margin: 8px 0 0;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+}
+
+.countdown-row {
+  padding: 18px 21px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface-muted);
+}
+
+.countdown-value {
+  color: #1d2939;
+  font-size: clamp(3rem, 8vw, 4.5rem);
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.countdown-unit {
+  margin-left: 5px;
+  color: var(--text-faint);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.diagnostic-live-values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.diagnostic-live-values div {
+  min-width: 112px;
+  padding-left: 15px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.diagnostic-live-values span {
+  color: var(--text-faint);
+  font-size: 0.67rem;
+  font-weight: 700;
+}
+
+.diagnostic-live-values strong {
+  margin-top: 2px;
+  color: var(--active-color);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnostic-progress {
+  height: 15px;
+  margin-top: 24px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8edf2;
+  box-shadow: inset 0 1px 3px rgba(20, 34, 53, 0.08);
+}
+
+.diagnostic-progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--active-color);
+  transition: width 100ms linear, background-color 180ms ease;
+}
+
+.diagnostic-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.phase-list-card {
+  padding: 30px 27px;
+}
+
+.phase-list-card h2 {
+  margin: 0 0 18px;
+  font-size: 1.25rem;
+}
+
+.diagnostic-phases {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diagnostic-phases li {
+  padding: 15px 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  opacity: 0.58;
+}
+
+.diagnostic-phases li:first-child {
+  border-top: 0;
+}
+
+.phase-number {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #edf1f5;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+
+.diagnostic-phases strong,
+.diagnostic-phases div span {
+  display: block;
+}
+
+.diagnostic-phases strong {
+  color: #293548;
+  font-size: 0.84rem;
+}
+
+.diagnostic-phases div span {
+  margin-top: 2px;
+  color: var(--text-faint);
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
+.diagnostic-phases li.is-current {
+  opacity: 1;
+}
+
+.diagnostic-phases li.is-current .phase-number {
+  background: var(--active-soft);
+  color: var(--active-color);
+  box-shadow: 0 0 0 2px var(--active-color);
+}
+
+.diagnostic-phases li.is-complete {
+  opacity: 0.82;
+}
+
+.diagnostic-phases li.is-complete .phase-number {
+  background: #dff3eb;
+  color: #126b57;
+}
+
+.phase-advice {
+  margin-top: 19px;
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: #fff8ea;
+  color: #80560f;
+}
+
+.phase-advice strong {
+  font-size: 0.74rem;
+}
+
+.phase-advice p {
+  margin: 3px 0 0;
+  font-size: 0.68rem;
+  line-height: 1.6;
+}
+
+.diagnostic-result-card {
+  margin-top: 22px;
+  padding: clamp(25px, 4vw, 36px);
+}
+
+.diagnostic-result-card[hidden] {
+  display: none;
+}
+
+.result-heading h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.result-badge {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #edf1f5;
+  color: #5d697b;
+  font-size: 0.75rem;
+  font-weight: 850;
+}
+
+.result-badge.result-pass {
+  background: var(--quiet-soft);
+  color: var(--quiet);
+}
+
+.result-badge.result-review {
+  background: var(--normal-soft);
+  color: #9a600b;
+}
+
+.result-badge.result-fail {
+  background: var(--loud-soft);
+  color: var(--loud);
+}
+
+.result-summary {
+  margin: 12px 0 22px;
+  color: var(--text-soft);
+  font-size: 0.88rem;
+}
+
+.result-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 11px;
+}
+
+.result-metrics div {
+  padding: 15px 17px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+
+.result-metrics span,
+.result-metrics strong {
+  display: block;
+}
+
+.result-metrics span {
+  color: var(--text-faint);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.result-metrics strong {
+  margin-top: 3px;
+  color: #263246;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-checks {
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  list-style: none;
+}
+
+.result-checks li {
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: #435066;
+  font-size: 0.76rem;
+}
+
+.check-mark {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  font-weight: 900;
+}
+
+.check-pass .check-mark {
+  background: var(--quiet-soft);
+  color: var(--quiet);
+}
+
+.check-review .check-mark {
+  background: var(--normal-soft);
+  color: #9a600b;
+}
+
+.result-checks strong,
+.result-checks span {
+  display: block;
+}
+
+.result-checks strong {
+  color: #2a3649;
+  font-size: 0.77rem;
+}
+
+.result-checks span {
+  margin-top: 1px;
+  color: var(--text-faint);
+  font-size: 0.68rem;
+}
+
+.report-actions {
+  margin-top: 22px;
+  padding: 17px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-radius: 13px;
+  background: #edf9f4;
+}
+
+.report-actions strong {
+  color: #174c3d;
+  font-size: 0.85rem;
+}
+
+.report-actions p {
+  margin: 2px 0 0;
+  color: #557269;
+  font-size: 0.7rem;
+}
+
+.report-share-note {
+  margin: 12px 1px 0;
+  color: var(--text-faint);
+  font-size: 0.72rem;
+}
+
+.report-share-note code {
+  color: #48566b;
+  font-size: 0.72rem;
+}
+
+.report-contents-card {
+  margin-top: 22px;
+  padding: 27px 30px;
+}
+
+.report-contents-card h2 {
+  margin: 0 0 17px;
+  font-size: 1.03rem;
+}
+
+.report-content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.report-content-grid > div {
+  padding: 14px 15px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 9px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+
+.report-content-grid p {
+  grid-column: 2;
+  margin: 2px 0 0;
+  color: var(--text-soft);
+  font-size: 0.72rem;
+}
+
+.report-content-grid strong {
+  color: #2a3649;
+  font-size: 0.79rem;
+}
+
+.content-mark {
+  width: 21px;
+  height: 21px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+.content-mark.include {
+  background: var(--quiet-soft);
+  color: var(--quiet);
+}
+
+.content-mark.exclude {
+  background: #f0f2f5;
+  color: #6b7789;
+}
+
+@media (max-width: 860px) {
+  .diagnostic-intro,
+  .diagnostic-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .diagnostic-intro {
+    gap: 15px;
+  }
+
+  .diagnostic-phases {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+  }
+
+  .diagnostic-phases li:nth-child(2) {
+    border-top: 0;
+  }
+}
+
+@media (max-width: 650px) {
+  .diagnostic-control-card {
+    min-height: auto;
+    padding: 24px 21px;
+  }
+
+  .countdown-row,
+  .report-actions {
+    display: block;
+  }
+
+  .diagnostic-live-values {
+    margin-top: 16px;
+  }
+
+  .diagnostic-live-values div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .diagnostic-buttons,
+  .result-checks,
+  .report-content-grid,
+  .diagnostic-phases {
+    grid-template-columns: 1fr;
+  }
+
+  .diagnostic-phases li:nth-child(2) {
+    border-top: 1px solid var(--border);
+  }
+
+  .result-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .report-actions .button {
+    width: 100%;
+    margin-top: 14px;
+  }
+}
